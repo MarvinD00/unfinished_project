@@ -1,0 +1,65 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "C/C++: g++.exe build active file",
+            "command": "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\w64devkit\\bin\\g++.exe",
+            "args": [
+                "${file}",
+                "-I",
+                "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\include",
+                "-I",
+                "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3_image\\include",
+                "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\lib\\libSDL3.dll.a",
+                "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3_image_win32\\libSDL3_image.a",
+                "-o",
+                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\w64devkit\\bin;C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\bin;${env:PATH}"
+                }
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "type": "shell",
+            "label": "C/C++: build game/",
+            "command": "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\w64devkit\\bin\\g++.exe",
+            "args": [
+                "game\\main.cpp",
+                "game\\game.cpp",
+                "game\\physics.cpp",
+                "game\\camera\\Camera.cpp",
+                "game\\camera\\CameraEventQueue.cpp",
+                "game\\camera\\Easing.cpp",
+                "game\\camera\\OpenSimplex.cpp",
+                "game\\renderer\\Renderer.cpp",
+                "game\\entities\\Entity.cpp",
+                "game\\entities\\Player.cpp",
+                "game\\entities\\Enemy.cpp",
+                "game\\entities\\EntityManager.cpp",
+                "-I", "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\include",
+                "-I", "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3_image\\include",
+                "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\lib\\libSDL3.dll.a",
+                "-o", "game\\game.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\w64devkit\\bin;C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\bin;${env:PATH}"
+                }
+            },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
+        }
+    ]
+}
