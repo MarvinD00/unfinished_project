@@ -1,6 +1,6 @@
 #pragma once
 #include <SDL3/SDL.h>
-#include "../Math.h"
+#include "../core/Math.h"
 
 struct RenderTransform {
     float camX, camY;

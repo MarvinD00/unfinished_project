@@ -4,36 +4,31 @@
 #include "Tile.h"
 #include "../Math.h"
 #include "../renderer/Renderer.h"
+#include "../assets/Tileset.h"
 
-// ------------------------------------------------------------
-// Tilemap:
-// - verwaltet Grid von Tiles
-// - rendert sichtbare Tiles
-// ------------------------------------------------------------
 class Tilemap {
 public:
-    // Map erstellen
     void create(int width, int height, int tileSize);
 
-    // Zugriff auf Tiles
     void setTile(int x, int y, int id);
     int  getTile(int x, int y) const;
 
-    // Rendering
     void render(Renderer& renderer);
 
-    // optional: Debug
-    int getWidth() const;
-    int getHeight() const;
+    void setTileset(Tileset* ts) { tileset = ts; }
+
+    int getWidth()    const { return width; }
+    int getHeight()   const { return height; }
+    int getTileSize() const { return tileSize; }
+    bool isSolid(int x, int y) const;
 
 private:
-    int width = 0;
-    int height = 0;
+    int width    = 0;
+    int height   = 0;
     int tileSize = 32;
 
     std::vector<Tile> tiles;
+    Tileset*          tileset = nullptr;
 
-private:
-    // Hilfsfunktion
     int index(int x, int y) const;
 };

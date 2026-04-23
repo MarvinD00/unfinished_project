@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <new>
 #include "game.h"
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
@@ -13,7 +14,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
         return SDL_APP_FAILURE;
 
-    Game *game = (Game *)SDL_calloc(1, sizeof(Game));
+    Game *game = new (std::nothrow) Game();
     if (!game) return SDL_APP_FAILURE;
     *appstate = game;
 
@@ -37,6 +38,6 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result) {
     if (appstate) {
         Game *game = (Game *)appstate;
         game_destroy(game);
-        SDL_free(game);
+        delete game;
     }
 }

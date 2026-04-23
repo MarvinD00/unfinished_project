@@ -151,8 +151,17 @@ void Renderer::drawSpriteBatch(const RenderBatch& batch) {
         Vec2 sp = worldToScreen(cmd.position);
         Vec2 ss = { cmd.size.x * view.zoom, cmd.size.y * view.zoom };
         SDL_FRect dst = { sp.x, sp.y, ss.x, ss.y };
-        SDL_RenderTexture(sdlRenderer, batch.texture, nullptr, &dst);
+        const SDL_FRect* src = (cmd.src.w > 0.0f) ? &cmd.src : nullptr;
+
+        SDL_SetTextureColorMod(batch.texture, cmd.color.r, cmd.color.g, cmd.color.b);
+        SDL_SetTextureAlphaMod(batch.texture, cmd.color.a);
+        SDL_SetTextureBlendMode(batch.texture, SDL_BLENDMODE_BLEND);
+
+        SDL_RenderTexture(sdlRenderer, batch.texture, src, &dst);
     }
+
+    SDL_SetTextureColorMod(batch.texture, 255, 255, 255);
+    SDL_SetTextureAlphaMod(batch.texture, 255);
 }
 
 void Renderer::flush() {
@@ -199,7 +208,8 @@ void Renderer::drawSprite(const RenderCommand& cmd, const Vec2& screenPos, const
     SDL_Texture* tex = (SDL_Texture*)cmd.texture;
     if (tex) {
         SDL_FRect dst = { screenPos.x, screenPos.y, screenSize.x, screenSize.y };
-        SDL_RenderTexture(sdlRenderer, tex, nullptr, &dst);
+        const SDL_FRect* src = (cmd.src.w > 0.0f) ? &cmd.src : nullptr;
+        SDL_RenderTexture(sdlRenderer, tex, src, &dst);
     }
 }
 

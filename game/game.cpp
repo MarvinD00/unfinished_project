@@ -15,23 +15,62 @@ SDL_AppResult game_init(Game *g) {
                                      SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
     g->ren.init(g->renderer);
+    g->assets.init(g->renderer);
 
-    // ── Player erstellen ──────────────────────────────────────────────────
+    // ── Assets laden ─────────────────────────────────────────────────────────
+    const char* base = SDL_GetBasePath();
+    std::string resPath = base ? std::string(base) + "res\\" : "res\\";
+    SDL_Log("Asset path: %s", resPath.c_str());
+
+    SDL_Texture* groundTex   = g->assets.load(resPath + "Ground.png");
+    SDL_Texture* vamp1Walk   = g->assets.load(resPath + "Vampire1_Walk.png");
+    SDL_Texture* vamp1Idle   = g->assets.load(resPath + "Vampire1_Idle.png");
+    SDL_Texture* vamp2Walk   = g->assets.load(resPath + "Vampire2_Walk.png");
+    SDL_Texture* vamp2Idle   = g->assets.load(resPath + "Vampire2_Idle.png");
+
+    SDL_Log("groundTex=%p  vamp1Walk=%p  vamp1Idle=%p",
+            (void*)groundTex, (void*)vamp1Walk, (void*)vamp1Idle);
+
+    // ── Tileset: Ground.png, 16x16 Tiles ────────────────────────────────────────
+    // Tileset-Tile-IDs (aus Ground.png, 45 cols x 35 rows, je 16x16 px):
+    // Boden: ID 33  (row=0, col=33) rgb≈(197,135,104) – hellbraun/sand
+    // Wand:  ID 455 (row=10, col=5) rgb≈(117,47,43)   – dunkelrot/stein
+    static constexpr int TILE_FLOOR = 33;
+    static constexpr int TILE_WALL  = 455;
+
+    if (groundTex) {
+        g->tileset.init(groundTex, 16, 16);
+        g->tileset.markSolid(TILE_WALL);
+    }
+
+    // ── Tilemap befüllen ────────────────────────────────────────────────────────
+    g->tilemap.create(MAP_W, MAP_H, TILE_SIZE);
+    g->tilemap.setTileset(&g->tileset);
+    for (int ty = 0; ty < MAP_H; ty++) {
+        for (int tx = 0; tx < MAP_W; tx++) {
+            g->tilemap.setTile(tx, ty, TILE_MAP[ty][tx] == 1 ? TILE_WALL : TILE_FLOOR);
+        }
+    }
+
+    // ── Player erstellen ────────────────────────────────────────────────────────
     Player* player = new Player();
-    player->position = { TILE_SIZE * 2.0f, TILE_SIZE * 2.0f };
-    player->size     = { 22.0f, 22.0f };
+    player->position = Vec2(TILE_SIZE * 2.0f, TILE_SIZE * 2.0f);
+    player->size     = Vec2(22.0f, 22.0f);
     player->hp       = 5;
     player->setKeys(g->keys);
+    player->setMap(&g->tilemap);
+    player->initSprites(vamp1Walk, vamp1Idle);
     g->player = player;
     g->entities.add(player);
 
     // ── Ein paar Enemies spawnen ───────────────────────────────────────────
     auto spawn_enemy = [&](float wx, float wy) {
         Enemy* e = new Enemy();
-        e->position = { wx, wy };
-        e->size     = { 20.0f, 20.0f };
+        e->position = Vec2(wx, wy);
+        e->size     = Vec2(20.0f, 20.0f);
         e->hp       = 3;
         e->setTarget(player);
+        e->initSprites(vamp2Walk, vamp2Idle);
         g->entities.add(e);
     };
     spawn_enemy(MAP_W * TILE_SIZE * 0.5f,  MAP_H * TILE_SIZE * 0.5f);
@@ -39,10 +78,10 @@ SDL_AppResult game_init(Game *g) {
     spawn_enemy(MAP_W * TILE_SIZE * 0.2f,  MAP_H * TILE_SIZE * 0.7f);
 
     // ── Kamera auf Spieler starten ─────────────────────────────────────────
-    g->player_target = {
+    g->player_target = Vec2(
         player->position.x + player->size.x / 2.0f,
         player->position.y + player->size.y / 2.0f
-    };
+    );
     g->cam.setPosition(g->player_target);
     g->cam.setFollowTarget(&g->player_target);
 
@@ -62,10 +101,10 @@ void game_update(Game *g) {
 
     // Kamera-Anker auf Spielermitte
     if (g->player && g->player->alive) {
-        g->player_target = {
+        g->player_target = Vec2(
             g->player->position.x + g->player->size.x / 2.0f,
             g->player->position.y + g->player->size.y / 2.0f
-        };
+        );
     }
 
     // FPS
@@ -94,37 +133,8 @@ void game_render(Game *g) {
     g->ren.setView(vc);
     g->ren.beginFrame();
 
-    int stressCount = 0;
-    if (g->stress_test) {
-        stressCount = 50000;
-        for (int i = 0; i < stressCount; i++) {
-            RenderCommand sc;
-            sc.type     = RenderType::Rect;
-            sc.position = {
-                (float)(i % 100) * ((float)(MAP_W * TILE_SIZE) / 100.0f),
-                (float)(i / 100) * ((float)(MAP_H * TILE_SIZE) / 50.0f)
-            };
-            sc.size     = { 8.0f, 8.0f };
-            sc.layer    = 0.5f;
-            sc.color    = { (Uint8)(i * 7), (Uint8)(i * 13), (Uint8)(i * 17), 200 };
-            g->ren.submit(sc);
-        }
-    }
-
-    // Tiles
-    for (int ty = 0; ty < MAP_H; ty++) {
-        for (int tx = 0; tx < MAP_W; tx++) {
-            RenderCommand cmd;
-            cmd.type     = RenderType::Rect;
-            cmd.position = { (float)(tx * TILE_SIZE), (float)(ty * TILE_SIZE) };
-            cmd.size     = { TILE_SIZE - 1.0f, TILE_SIZE - 1.0f };
-            cmd.layer    = 0;
-            cmd.color    = TILE_MAP[ty][tx] == 1
-                ? SDL_Color{ 80,  80, 100, 255 }
-                : SDL_Color{ 60,  55,  50, 255 };
-            g->ren.submit(cmd);
-        }
-    }
+    // Tilemap
+    g->tilemap.render(g->ren);
 
     // POIs
     auto submit_poi = [&](const Vec2& p, Uint8 r, Uint8 gr, Uint8 b) {
@@ -143,7 +153,7 @@ void game_render(Game *g) {
     // Entities rendern (Player + Enemies)
     g->entities.render(g->ren);
 
-    g->ren.setHUD(g->fps, stressCount);
+    g->ren.setHUD(g->fps, (int)g->entities.count());
     g->ren.endFrame();
 }
 
@@ -218,7 +228,8 @@ SDL_AppResult game_handle_event(Game *g, SDL_Event *e) {
 
 // ─── game_destroy ─────────────────────────────────────────────────────────────
 void game_destroy(Game *g) {
-    g->entities.clear();   // alle Entity-Pointer freigeben
+    g->entities.clear();
+    g->assets.shutdown();
     g->ren.shutdown();
     if (g->renderer) SDL_DestroyRenderer(g->renderer);
     if (g->window)   SDL_DestroyWindow(g->window);

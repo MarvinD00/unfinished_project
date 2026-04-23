@@ -47,9 +47,14 @@
                 "game\\entities\\Player.cpp",
                 "game\\entities\\Enemy.cpp",
                 "game\\entities\\EntityManager.cpp",
+                "game\\renderer\\Animator.cpp",
+                "game\\assets\\AssetManager.cpp",
+                "game\\assets\\Tileset.cpp",
+                "game\\world\\Tilemap.cpp",
                 "-I", "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\include",
                 "-I", "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3_image\\include",
                 "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3\\i686-w64-mingw32\\lib\\libSDL3.dll.a",
+                "C:\\Users\\Marvin.Diedrich\\source\\repos\\c++\\libs\\SDL3_image_win32\\libSDL3_image.a",
                 "-o", "game\\game.exe"
             ],
             "options": {

@@ -9,24 +9,30 @@ constexpr int LOGICAL_H = MAP_H * TILE_SIZE;
 #include "camera/Camera.h"
 #include "camera/CameraEventQueue.h"
 #include "renderer/Renderer.h"
+#include "assets/AssetManager.h"
+#include "assets/Tileset.h"
 #include "entities/Player.h"
 #include "entities/Enemy.h"
 #include "entities/EntityManager.h"
+#include "world/Tilemap.h"
 
 typedef struct {
-    SDL_Window   *window;
-    SDL_Renderer *renderer;
+    SDL_Window*   window     = nullptr;
+    SDL_Renderer* renderer   = nullptr;
     Renderer      ren;
+    AssetManager  assets;
+    Tileset       tileset;
+    Tilemap       tilemap;
 
     EntityManager entities;
-    Player*       player       = nullptr;  // owned by entities
-    Vec2          player_target = {};      // Kamera-Anker (Spielermitte)
+    Player*       player        = nullptr;
+    Vec2          player_target;
 
     Camera           cam;
     CameraEventQueue cam_queue;
 
-    bool   keys[SDL_SCANCODE_COUNT];
-    Uint64 last_tick;
+    bool   keys[SDL_SCANCODE_COUNT] = {};
+    Uint64 last_tick = 0;
 
     float fps         = 0.0f;
     int   frame_count = 0;
